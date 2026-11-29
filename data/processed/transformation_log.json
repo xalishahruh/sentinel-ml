@@ -1,0 +1,176 @@
+{
+  "dataset": "RT-IoT2022",
+  "source_archive": "data/raw/rt-iot2022.zip",
+  "source_sha256": "bcaa24d62abbb1215be576d5cf9c02dfcb0bb7c4c2f5a00e03055afaa1ed109e",
+  "transformations": [
+    {
+      "step": 1,
+      "operation": "load_and_validate",
+      "description": "Validate the original archive, schema and traffic labels.",
+      "implementation": {
+        "file": "src/sentinel_ml/data.py",
+        "function": "load"
+      },
+      "execution": {
+        "rows_before": 123117,
+        "rows_after": 123117
+      },
+      "validation": {
+        "source_validated": true
+      }
+    },
+    {
+      "step": 2,
+      "operation": "remove_exported_index",
+      "description": "Remove the exported row index.",
+      "implementation": {
+        "file": "data/transformation_script.py",
+        "function": "main"
+      },
+      "execution": {
+        "rows_before": 123117,
+        "rows_after": 123117
+      },
+      "validation": {
+        "index_removed": true
+      }
+    },
+    {
+      "step": 3,
+      "operation": "construct_binary_target",
+      "description": "Map traffic labels to benign and malicious targets.",
+      "implementation": {
+        "file": "src/sentinel_ml/data.py",
+        "function": "add_binary_target"
+      },
+      "execution": {
+        "rows_before": 123117,
+        "rows_after": 123117,
+        "binary_classes": {
+          "0": 12507,
+          "1": 110610
+        }
+      },
+      "validation": {
+        "mapping_validated": true
+      }
+    },
+    {
+      "step": 4,
+      "operation": "remove_ambiguous_predictor_vectors",
+      "description": "Exclude observations whose identical predictor values have contradictory binary labels.",
+      "implementation": {
+        "file": "src/sentinel_ml/data.py",
+        "function": "remove_ambiguous_vectors"
+      },
+      "execution": {
+        "rows_before": 123117,
+        "rows_after": 123010,
+        "conflicting_vectors": 4,
+        "rows_removed": 107,
+        "removed_benign": 78,
+        "removed_malicious": 29,
+        "removed_classes": {
+          "Thing_Speak": 78,
+          "ARP_poisioning": 28,
+          "DDOS_Slowloris": 1
+        }
+      },
+      "validation": {
+        "remaining_conflicting_vectors": 0,
+        "row_count_reconciled": true
+      }
+    },
+    {
+      "step": 5,
+      "operation": "remove_duplicate_predictor_vectors",
+      "description": "Keep the first observation for each predictor vector.",
+      "implementation": {
+        "file": "src/sentinel_ml/data.py",
+        "function": "remove_duplicate_vectors"
+      },
+      "execution": {
+        "rows_before": 123010,
+        "rows_after": 117911,
+        "rows_removed": 5099,
+        "removed_classes": {
+          "DOS_SYN_Hping": 4570,
+          "Thing_Speak": 380,
+          "ARP_poisioning": 101,
+          "Wipro_bulb": 34,
+          "NMAP_UDP_SCAN": 8,
+          "MQTT_Publish": 4,
+          "DDOS_Slowloris": 1,
+          "Metasploit_Brute_Force_SSH": 1
+        },
+        "removed_binary": {
+          "0": 418,
+          "1": 4681
+        }
+      },
+      "validation": {
+        "row_count_reconciled": true
+      }
+    },
+    {
+      "step": 6,
+      "operation": "validate_cleaned_dataset",
+      "description": "Validate the final schema, targets, values and predictor uniqueness.",
+      "implementation": {
+        "file": "src/sentinel_ml/data.py",
+        "function": "validate_processed"
+      },
+      "execution": {
+        "rows_before": 117911,
+        "rows_after": 117911,
+        "columns": 85,
+        "classes": {
+          "DOS_SYN_Hping": 90089,
+          "Thing_Speak": 7650,
+          "ARP_poisioning": 7621,
+          "MQTT_Publish": 4142,
+          "NMAP_UDP_SCAN": 2582,
+          "NMAP_XMAS_TREE_SCAN": 2010,
+          "NMAP_OS_DETECTION": 2000,
+          "NMAP_TCP_scan": 1002,
+          "DDOS_Slowloris": 532,
+          "Wipro_bulb": 219,
+          "Metasploit_Brute_Force_SSH": 36,
+          "NMAP_FIN_SCAN": 28
+        },
+        "binary_classes": {
+          "0": 12011,
+          "1": 105900
+        }
+      },
+      "validation": {
+        "processed_validated": true,
+        "remaining_duplicate_vectors": 0,
+        "remaining_conflicting_vectors": 0
+      }
+    },
+    {
+      "step": 7,
+      "operation": "export_parquet_and_log",
+      "description": "Export Parquet and record execution provenance after readback validation.",
+      "implementation": {
+        "file": "data/transformation_script.py",
+        "function": "main"
+      },
+      "execution": {
+        "rows_before": 117911,
+        "rows_after": 117911,
+        "parquet_path": "data/processed/cleaned_dataset.parquet",
+        "parquet_sha256": "15729a16f8b7d8c8c7b8ed43d55c558f4e7593b9060eb783541ab68f290d25c0"
+      },
+      "validation": {
+        "parquet_readback_equal": true
+      }
+    }
+  ],
+  "limitations": [
+    "Ambiguous-vector exclusion removes hard-to-distinguish traffic.",
+    "Deduplication changes traffic frequencies and class distributions.",
+    "When source labels share a binary class and predictors, the retained source label depends on source order."
+  ]
+}

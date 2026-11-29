@@ -8,6 +8,8 @@ __pycache__/
 .env.*
 !.env.example
 
-data/processed/
+data/raw/rt-iot2022.zip
+data/processed/*.parquet
+*.tmp
 artifacts/models/
 artifacts/results/
