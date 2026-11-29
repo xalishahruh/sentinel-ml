@@ -15,6 +15,7 @@ SEED = 42
 
 
 def load(path):
+    """Load and validate the source archive at path and return its DataFrame."""
     path = Path(path)
     checksum = hashlib.sha256(path.read_bytes()).hexdigest()
     if checksum != CHECKSUM:
@@ -94,6 +95,7 @@ def curate(frame):
 
 
 def split(clean):
+    """Return deterministic stratified train, validation and test indices."""
     y = (~clean.Attack_type.isin(BENIGN)).astype(int)
     train, rest = train_test_split(clean.index, test_size=.4, stratify=y, random_state=SEED)
     validation, test = train_test_split(rest, test_size=.5, stratify=y.loc[rest], random_state=SEED)
@@ -101,6 +103,7 @@ def split(clean):
 
 
 def audit_dataset(path):
+    """Return curated rows, split indices and the Gate A audit for an archive."""
     frame = load(path)
     clean, audit = curate(frame)
     parts = split(clean)
