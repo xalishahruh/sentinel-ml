@@ -36,24 +36,61 @@ def load(path):
     return frame
 
 
-def curate(frame):
-    predictors = frame.columns.drop(['Unnamed: 0', 'Attack_type']).tolist()
-    binary = (~frame.Attack_type.isin(BENIGN)).astype(int)
-    # transform retains every row in a conflicting predictor group, including duplicates.
-    conflicting = binary.groupby([frame[c] for c in predictors], dropna=False).transform('nunique').gt(1)
-    eligible = frame.loc[~conflicting]
-    duplicate = eligible.duplicated(subset=predictors, keep='first')
-    clean = eligible.loc[~duplicate].copy()
-    audit = {'original_rows': len(frame), 'original_classes': frame.Attack_type.value_counts().to_dict(),
-             'ambiguous_vectors': int(frame.loc[conflicting, predictors].drop_duplicates().shape[0]),
-             'ambiguous_rows': int(conflicting.sum()), 'ambiguous_classes': frame.loc[conflicting, 'Attack_type'].value_counts().to_dict(),
-             'ambiguous_binary': binary.loc[conflicting].value_counts().sort_index().to_dict(),
-             'duplicate_rows_removed': int(duplicate.sum()), 'duplicate_classes': eligible.loc[duplicate, 'Attack_type'].value_counts().to_dict(),
-             'clean_rows': len(clean), 'clean_classes': clean.Attack_type.value_counts().to_dict(),
-             'clean_binary': (~clean.Attack_type.isin(BENIGN)).astype(int).value_counts().sort_index().to_dict()}
-    if clean.duplicated(subset=predictors).any():
+def add_binary_target(frame):
+    """Return a copy with benign (0) and malicious (1) targets derived from Attack_type."""
+    return frame.assign(binary_target=(~frame.Attack_type.isin(BENIGN)).astype(int))
+
+
+def predictor_columns(frame):
+    """Return predictor names, excluding the export index and both targets."""
+    return frame.columns.drop(['Unnamed: 0', 'Attack_type', 'binary_target'], errors='ignore').tolist()
+
+
+def remove_ambiguous_vectors(frame):
+    """Remove all rows in predictor groups with conflicting binary targets and return their audit."""
+    predictors = predictor_columns(frame)
+    conflicting = frame.binary_target.groupby([frame[c] for c in predictors], dropna=False).transform('nunique').gt(1)
+    removed = frame.loc[conflicting]
+    audit = {'ambiguous_vectors': len(removed[predictors].drop_duplicates()),
+             'ambiguous_rows': len(removed), 'ambiguous_classes': removed.Attack_type.value_counts().to_dict(),
+             'ambiguous_binary': removed.binary_target.value_counts().sort_index().to_dict()}
+    return frame.loc[~conflicting].copy(), audit
+
+
+def remove_duplicate_vectors(frame):
+    """Keep the first row per predictor vector and return counts of removed rows."""
+    duplicate = frame.duplicated(subset=predictor_columns(frame), keep='first')
+    removed = frame.loc[duplicate]
+    audit = {'duplicate_rows_removed': len(removed), 'duplicate_classes': removed.Attack_type.value_counts().to_dict(),
+             'duplicate_binary': removed.binary_target.value_counts().sort_index().to_dict()}
+    return frame.loc[~duplicate].copy(), audit
+
+
+def validate_processed(frame):
+    """Validate the processed schema, targets, numeric values and unique predictor vectors."""
+    columns = json.loads(Path(__file__).with_name('schema.json').read_text())[1:] + ['binary_target']
+    if frame.columns.tolist() != columns or frame.isna().any().any():
+        raise ValueError('Unexpected processed columns or missing values.')
+    numeric = frame.drop(columns=['proto', 'service', 'Attack_type'])
+    if not all(pd.api.types.is_numeric_dtype(t) for t in numeric.dtypes) or not np.isfinite(numeric.to_numpy()).all():
+        raise ValueError('Unexpected or non-finite processed numeric values.')
+    if not set(frame.Attack_type).issubset(LABELS) or not frame.binary_target.equals((~frame.Attack_type.isin(BENIGN)).astype(int)):
+        raise ValueError('Unexpected processed labels or binary mapping.')
+    if frame.duplicated(subset=predictor_columns(frame)).any():
         raise AssertionError('Duplicate predictor vectors remain after curation.')
-    return clean, audit
+
+
+def curate(frame):
+    """Curate source rows without changing the input; return the original columns and audit."""
+    labeled = add_binary_target(frame)
+    eligible, ambiguity = remove_ambiguous_vectors(labeled)
+    clean, duplicates = remove_duplicate_vectors(eligible)
+    audit = {'original_rows': len(frame), 'original_classes': frame.Attack_type.value_counts().to_dict(),
+             **ambiguity, 'duplicate_rows_removed': duplicates['duplicate_rows_removed'],
+             'duplicate_classes': duplicates['duplicate_classes'], 'clean_rows': len(clean),
+             'clean_classes': clean.Attack_type.value_counts().to_dict(),
+             'clean_binary': clean.binary_target.value_counts().sort_index().to_dict()}
+    return clean.drop(columns='binary_target'), audit
 
 
 def split(clean):
