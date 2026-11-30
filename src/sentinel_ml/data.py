@@ -94,11 +94,16 @@ def curate(frame):
     return clean.drop(columns='binary_target'), audit
 
 
-def split(clean):
-    """Return deterministic stratified train, validation and test indices."""
-    y = (~clean.Attack_type.isin(BENIGN)).astype(int)
-    train, rest = train_test_split(clean.index, test_size=.4, stratify=y, random_state=SEED)
-    validation, test = train_test_split(rest, test_size=.5, stratify=y.loc[rest], random_state=SEED)
+def split(frame):
+    """Return deterministic stratified positional indices for each partition."""
+    if 'binary_target' not in frame or frame.binary_target.isna().any():
+        raise ValueError('Expected binary_target containing only 0 and 1.')
+    y = frame.binary_target.to_numpy(copy=False)
+    if not np.isin(y, [0, 1]).all():
+        raise ValueError('Expected binary_target containing only 0 and 1.')
+    positions = np.arange(len(frame), dtype=np.int32)
+    train, rest = train_test_split(positions, test_size=.4, stratify=y, random_state=SEED)
+    validation, test = train_test_split(rest, test_size=.5, stratify=y[rest], random_state=SEED)
     return {'train': train, 'validation': validation, 'test': test}
 
 
@@ -106,11 +111,12 @@ def audit_dataset(path):
     """Return curated rows, split indices and a dataset audit for an archive."""
     frame = load(path)
     clean, audit = curate(frame)
-    parts = split(clean)
+    labeled = add_binary_target(clean[['Attack_type']])
+    parts = split(labeled)
     audit['source_sha256'] = CHECKSUM
     audit['source_duplicate_rows_excluding_index'] = int(frame.drop(columns='Unnamed: 0').duplicated().sum())
     audit['missing_values'] = int(frame.isna().sum().sum())
     audit['infinite_numeric_values'] = int(np.isinf(frame.select_dtypes(include='number').to_numpy()).sum())
     audit['split_seed'] = SEED
-    audit['partitions'] = {name: {'rows': len(idx), 'binary': (~clean.loc[idx, 'Attack_type'].isin(BENIGN)).astype(int).value_counts().sort_index().to_dict()} for name, idx in parts.items()}
+    audit['partitions'] = {name: {'rows': len(idx), 'binary': labeled.binary_target.iloc[idx].value_counts().sort_index().to_dict()} for name, idx in parts.items()}
     return clean, parts, audit
