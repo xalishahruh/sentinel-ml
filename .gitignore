@@ -1,15 +1,31 @@
+# Local Python environment and caches
 .venv/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
 .DS_Store
+
+# Local credentials
 .env
 .env.*
 !.env.example
 
+# Local tests and agent configuration
+tests/
+AGENTS.md
+CLAUDE.md
+.codex/
+.claude/
+.cursor/
+.aider*
+
+# Temporary development files
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Keep only the canonical processed dataset under version control
 data/processed/*.parquet
 !data/processed/cleaned_dataset.parquet
-*.tmp
-artifacts/models/
-artifacts/results/
