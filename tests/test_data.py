@@ -1,4 +1,4 @@
-"""Check Gate A dataset curation and partition integrity."""
+"""Check dataset curation and partition integrity."""
 from pathlib import Path
 
 import pytest

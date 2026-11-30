@@ -103,7 +103,7 @@ def split(clean):
 
 
 def audit_dataset(path):
-    """Return curated rows, split indices and the Gate A audit for an archive."""
+    """Return curated rows, split indices and a dataset audit for an archive."""
     frame = load(path)
     clean, audit = curate(frame)
     parts = split(clean)
