@@ -468,5 +468,82 @@
     "max_rss_raw": 723730432,
     "max_rss_unit": "bytes"
   },
-  "elapsed_seconds": 15.797146541066468
+  "elapsed_seconds": 15.797146541066468,
+  "test_models": {
+    "logistic": {
+      "threshold": 0.27208483503659603,
+      "accuracy": 0.9913497010558453,
+      "precision": 0.992071311283134,
+      "recall": 0.9983475756574288,
+      "f1": 0.9951995481927711,
+      "confusion_matrix": [
+        [
+          2233,
+          169
+        ],
+        [
+          35,
+          21146
+        ]
+      ],
+      "false_positive_rate": 0.07035803497085762,
+      "specificity": 0.9296419650291424,
+      "roc_auc": 0.9973899872008364,
+      "average_precision": 0.9996562283478514,
+      "support": {
+        "benign": 2402,
+        "malicious": 21181
+      }
+    },
+    "random_forest": {
+      "threshold": 0.5165904295385537,
+      "accuracy": 0.9986006869355044,
+      "precision": 0.9991503021148036,
+      "recall": 0.9992918181388981,
+      "f1": 0.9992210551162516,
+      "confusion_matrix": [
+        [
+          2384,
+          18
+        ],
+        [
+          15,
+          21166
+        ]
+      ],
+      "false_positive_rate": 0.00749375520399667,
+      "specificity": 0.9925062447960034,
+      "roc_auc": 0.9999566894607012,
+      "average_precision": 0.9999945682926343,
+      "support": {
+        "benign": 2402,
+        "malicious": 21181
+      }
+    },
+    "hist_gradient_boosting": {
+      "threshold": 0.4589528789266087,
+      "accuracy": 0.9987703006402917,
+      "precision": 0.9993389990557129,
+      "recall": 0.9992918181388981,
+      "f1": 0.9993154080404145,
+      "confusion_matrix": [
+        [
+          2388,
+          14
+        ],
+        [
+          15,
+          21166
+        ]
+      ],
+      "false_positive_rate": 0.005828476269775187,
+      "specificity": 0.9941715237302248,
+      "roc_auc": 0.9999710476857784,
+      "average_precision": 0.9999966826915057,
+      "support": {
+        "benign": 2402,
+        "malicious": 21181
+      }
+    }
+  }
 }

@@ -24,7 +24,10 @@ def main():
     """Run the comparison; use --engineered to add forward-packet share."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engineered", action="store_true")
+    parser.add_argument("--evaluate-only", action="store_true")
     args = parser.parse_args()
+    if args.evaluate_only and args.engineered:
+        parser.error("--evaluate-only uses the saved experiment configuration")
     start = time.perf_counter()
     path = Path("data/processed/cleaned_dataset.parquet")
     provenance = json.loads(Path("data/processed/transformation_log.json").read_text())
@@ -42,9 +45,29 @@ def main():
     frame = pd.read_parquet(path)
     validate_processed(frame)
     partitions = split(frame)
-    models, records = train_models(frame, partitions, engineered=args.engineered)
-    selected = compare_models(records)
-    threshold = records[selected]["validation"]["threshold"]
+    result_path = Path("artifacts/results/experiment.json")
+    if args.evaluate_only:
+        results = json.loads(result_path.read_text())
+        records = results["models"]
+        selected = results["selection"]["selected_model"]
+        if (results["source_sha256"] != source_hash
+            or results["processed_sha256"] != processed_hash
+            or results["seed"] != SEED
+            or results["partitions"] != {name: len(indices) for name, indices in partitions.items()}
+            or compare_models(records) != selected
+            or set(records) != set(results["artifacts"])):
+            raise ValueError("Saved experiment metadata does not match the current data or selection.")
+        models = {}
+        for name, artifact in results["artifacts"].items():
+            file = Path(artifact["path"])
+            if hashlib.sha256(file.read_bytes()).hexdigest() != artifact["sha256"]:
+                raise ValueError(f"Model artifact checksum mismatch: {name}")
+            models[name] = joblib.load(file)
+    else:
+        models, records = train_models(frame, partitions, engineered=args.engineered)
+        selected = compare_models(records)
+    thresholds = {name: records[name]["validation"]["threshold"] for name in models}
+    threshold = thresholds[selected]
     print(
         f"Selected {selected} by validation average precision; threshold {threshold:.6f}",
         flush=True,
@@ -53,10 +76,19 @@ def main():
     # The test partition is first accessed after all choices are fixed.
     test = partitions["test"]
     X_test = frame.iloc[test].loc[:, list(PREDICTORS)]
-    probabilities = models[selected].predict_proba(X_test)[:, 1]
-    test_metrics = evaluate(
-        frame.binary_target.to_numpy(copy=False)[test], probabilities, threshold
-    )
+    y_test = frame.binary_target.to_numpy(copy=False)[test]
+    test_models = {
+        name: evaluate(y_test, model.predict_proba(X_test)[:, 1], thresholds[name])
+        for name, model in models.items()
+    }
+    test_metrics = test_models[selected]
+    if args.evaluate_only:
+        if test_metrics != results["test_selected_model"]:
+            raise ValueError("Selected model metrics differ from the saved experiment.")
+        results["test_models"] = test_models
+        result_path.write_text(json.dumps(results, indent=2) + "\n")
+        print(json.dumps(test_models, indent=2), flush=True)
+        return
 
     model_dir = Path("artifacts/models")
     result_dir = Path("artifacts/results")
@@ -96,6 +128,7 @@ def main():
         },
         "models": records,
         "test_selected_model": test_metrics,
+        "test_models": test_models,
         "artifacts": artifacts,
         "environment": {
             "python": platform.python_version(),
@@ -109,7 +142,7 @@ def main():
         },
         "elapsed_seconds": time.perf_counter() - start,
     }
-    (result_dir / "experiment.json").write_text(json.dumps(results, indent=2) + "\n")
+    result_path.write_text(json.dumps(results, indent=2) + "\n")
     print(
         json.dumps(
             {
