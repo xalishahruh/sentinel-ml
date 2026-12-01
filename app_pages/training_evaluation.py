@@ -19,6 +19,9 @@ def render():
     name = model_selector()
     options = CANDIDATES[name]
     parameters = st.selectbox("Candidate parameters", options, format_func=str)
+    saved = st.session_state.get("training_result")
+    if saved and (saved["model"] != name or saved["parameters"] != parameters):
+        del st.session_state["training_result"]
     st.caption(
         "Training: 20,000 observations; validation: the original validation partition. The held-out test set is not used."
     )

@@ -67,11 +67,10 @@ def render():
     st.caption("This demonstration does not change any saved classifier.")
     index = st.number_input("Example row", 0, len(frame) - 1, 0)
     raw = frame.iloc[[index]].loc[:, list(PREDICTORS)]
-    transformed = FeatureBuilder(engineered=True).fit_transform(raw)
+    transformed = FeatureBuilder(
+        engineered=engineered, feature_policy=policy
+    ).fit_transform(raw)
     st.write(
         "Forward packet share is forward packets divided by total forward and backward packets; a zero total gives zero."
     )
-    st.dataframe(
-        transformed[["fwd_pkts_tot", "bwd_pkts_tot", "forward_packet_share"]],
-        hide_index=True,
-    )
+    st.dataframe(transformed.T.rename(columns={raw.index[0]: "Value"}).astype(str))
