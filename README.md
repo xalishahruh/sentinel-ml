@@ -56,6 +56,20 @@ uv run --locked jupyter nbconvert --to notebook --execute --inplace --ExecutePre
 
 The notebook locates the repository from the working directory or its ancestors. It fits models in memory and displays figures inline; it does not overwrite the saved model artifacts, experiment results, datasets or provenance log. The saved results provide a reproducibility check, while the displayed metrics come from the fresh fits.
 
+## Interactive application
+
+The Streamlit application provides data exploration, preprocessing demonstrations, saved model comparisons, single-record and CSV prediction, and a bounded training session. From the repository root, after `git lfs pull` and `uv sync --locked`, run:
+
+```sh
+uv run --locked streamlit run streamlit_app.py
+```
+
+Prediction CSVs must contain exactly the 83 raw predictor columns, without either target; uploads are limited to 5 MiB and 10,000 rows. The application verifies the curated dataset and selected model checksums. Scores are classifier outputs, not calibrated real-world probabilities. Training uses 20,000 stratified training observations and the original validation partition; it does not overwrite the saved pipelines or results. The saved models require compatible locked package versions. The curated data and single split do not establish performance on new networks.
+
+### Streamlit Community Cloud
+
+After review and pushing the intended commit, create an app in Streamlit Community Cloud using repository `xalishahruh/sentinel-ml`, the desired branch and entry point `streamlit_app.py`. In advanced settings select Python 3.12. Community Cloud prioritizes the root `uv.lock` for dependencies and supports Git LFS; ensure the processed Parquet LFS object is available in the repository. The three model files and result JSON files are tracked directly by Git. Check the deployed app and asset downloads before sharing its URL. No public application is currently verified.
+
 ## Repository layout
 
 - `data/`: local original archive, transformation script, processed Parquet and provenance log.
@@ -63,6 +77,7 @@ The notebook locates the repository from the working directory or its ancestors.
 - `tests/`: dataset validation and transformation integrity tests.
 - `reports/data_audit.json`: curation and partition counts.
 - `notebooks/` and `artifacts/`: executable coursework notebook and saved model and experiment artifacts, respectively.
+- `streamlit_app.py` and `app_pages/`: interactive application entry point and pages.
 - `pyproject.toml` and `uv.lock`: project dependencies and locked environment; `requirements.txt` is an exported dependency list and `.python-version` selects Python.
 - `.gitignore`: excludes other generated artifacts, temporary files and environment files.
 
