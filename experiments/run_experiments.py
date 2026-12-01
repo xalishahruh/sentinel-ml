@@ -26,8 +26,11 @@ def main():
     parser.add_argument("--engineered", action="store_true")
     parser.add_argument("--evaluate-only", action="store_true")
     args = parser.parse_args()
-    if args.evaluate_only and args.engineered:
-        parser.error("--evaluate-only uses the saved experiment configuration")
+    if args.engineered:
+        parser.error("Use experiments/run_robustness.py for feature engineering experiments.")
+    if not args.evaluate_only and (Path("artifacts/results/experiment.json").exists()
+                                   or any(Path("artifacts/models").glob("*.joblib"))):
+        parser.error("Baseline artifacts already exist; refusing to overwrite them.")
     start = time.perf_counter()
     path = Path("data/processed/cleaned_dataset.parquet")
     provenance = json.loads(Path("data/processed/transformation_log.json").read_text())
@@ -85,8 +88,11 @@ def main():
     if args.evaluate_only:
         if test_metrics != results["test_selected_model"]:
             raise ValueError("Selected model metrics differ from the saved experiment.")
-        results["test_models"] = test_models
-        result_path.write_text(json.dumps(results, indent=2) + "\n")
+        if "test_models" in results and test_models != results["test_models"]:
+            raise ValueError("Test model metrics differ from the saved experiment.")
+        if "test_models" not in results:
+            results["test_models"] = test_models
+            result_path.write_text(json.dumps(results, indent=2) + "\n")
         print(json.dumps(test_models, indent=2), flush=True)
         return
 

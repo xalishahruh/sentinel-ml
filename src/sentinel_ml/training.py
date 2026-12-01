@@ -19,7 +19,7 @@ CANDIDATES = {
 }
 
 
-def build_pipeline(model, parameters, engineered=False):
+def build_pipeline(model, parameters, engineered=False, feature_policy="all"):
     """Build an unfitted feature, preprocessing and classifier pipeline."""
     if model == "logistic":
         classifier = LogisticRegression(max_iter=500, random_state=SEED, **parameters)
@@ -39,8 +39,8 @@ def build_pipeline(model, parameters, engineered=False):
         raise ValueError(f"Unknown model: {model}")
     return Pipeline(
         [
-            ("features", FeatureBuilder(engineered=engineered)),
-            ("preprocess", make_preprocessor(model, engineered=engineered)),
+            ("features", FeatureBuilder(engineered=engineered, feature_policy=feature_policy)),
+            ("preprocess", make_preprocessor(model, engineered=engineered, feature_policy=feature_policy)),
             ("model", classifier),
         ]
     )

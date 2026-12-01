@@ -4,10 +4,10 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from sentinel_ml.features import CATEGORICAL_FEATURES, FORWARD_SHARE, NUMERIC_FEATURES
+from sentinel_ml.features import CATEGORICAL_FEATURES, effective_features
 
 
-def make_preprocessor(model, engineered=False):
+def make_preprocessor(model, engineered=False, feature_policy='all'):
     """Return an unfitted transformer for logistic, random_forest, or hist_gradient_boosting.
 
     Fit it only on training rows after FeatureBuilder with the same engineered setting.
@@ -23,7 +23,7 @@ def make_preprocessor(model, engineered=False):
         ('impute', SimpleImputer(strategy='most_frequent', keep_empty_features=True)),
         ('encode', OneHotEncoder(handle_unknown='ignore', sparse_output=model != 'hist_gradient_boosting')),
     ])
-    columns = list(NUMERIC_FEATURES) + ([FORWARD_SHARE] if engineered else [])
+    columns = [name for name in effective_features(engineered, feature_policy) if name not in CATEGORICAL_FEATURES]
     return ColumnTransformer([
         ('numeric', Pipeline(numeric), columns),
         ('categorical', categorical, list(CATEGORICAL_FEATURES)),
