@@ -33,3 +33,17 @@ def test_baseline_caption_identifies_selected_algorithm():
             label in caption.value and "validation results" in caption.value
             for caption in app.caption
         )
+
+
+def test_csv_upload_rejects_shifted_or_incomplete_rows():
+    from io import BytesIO
+
+    import pytest
+
+    from app_pages.prediction import read_upload
+
+    for data in (b"a,b\n1,2,3\n", b"a,b\n1\n", b'a,b\n"unclosed,2'):
+        upload = BytesIO(data)
+        upload.size = len(data)
+        with pytest.raises(ValueError):
+            read_upload(upload)

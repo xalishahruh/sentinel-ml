@@ -18,11 +18,18 @@ def read_upload(upload):
     data = upload.getvalue()
     try:
         text = data.decode("utf-8-sig")
-        header = next(csv.reader(io.StringIO(text)))
+        rows = csv.reader(io.StringIO(text), strict=True)
+        header = next(rows)
         if len(header) != len(set(header)):
             raise ValueError("Duplicate input columns are not allowed.")
+        for line, row in enumerate(rows, start=2):
+            if len(row) != len(header):
+                raise ValueError(f"CSV record {line} has {len(row)} fields; expected {len(header)}.")
+            if line > MAX_ROWS + 1:
+                raise ValueError(f"CSV exceeds the {MAX_ROWS:,}-row limit.")
         return pd.read_csv(io.StringIO(text), nrows=MAX_ROWS + 1)
     except (
+        csv.Error,
         UnicodeError,
         StopIteration,
         pd.errors.ParserError,
@@ -74,7 +81,7 @@ def render():
         st.write(
             f"Upload UTF-8 CSV with exactly the 83 predictor columns, at most {MAX_ROWS:,} rows and 5 MiB. Do not include target columns."
         )
-        upload = st.file_uploader("Predictor CSV", type=["csv"])
+        upload = st.file_uploader("Predictor CSV", type=["csv"], max_upload_size=5)
         if upload is not None and st.button("Predict batch"):
             try:
                 batch = read_upload(upload)

@@ -73,7 +73,7 @@ Prediction CSVs must contain exactly the 83 raw predictor columns, without eithe
 
 ### Streamlit Community Cloud
 
-After review and pushing the intended commit, create an app in Streamlit Community Cloud using repository `xalishahruh/sentinel-ml`, the desired branch and entry point `streamlit_app.py`. In advanced settings select Python 3.12. Community Cloud prioritizes the root `uv.lock` for dependencies and supports Git LFS; ensure the processed Parquet LFS object is available in the repository. The three model files and result JSON files are tracked directly by Git. Check the deployed app and asset downloads before sharing its URL. No public application is currently verified.
+After review and pushing the intended commit, create an app in Streamlit Community Cloud using repository `xalishahruh/sentinel-ml`, the desired branch and entry point `streamlit_app.py`. In advanced settings select Python 3.12. Community Cloud prioritizes the root `uv.lock` for dependencies and supports Git LFS; ensure the processed Parquet LFS object is available in the repository. The three model files and result JSON files are tracked directly by Git. Check the deployed app and asset downloads before sharing its URL. Coursework application: [SentinelML on Streamlit Community Cloud](https://ml-sentinel.streamlit.app/).
 
 ## Repository layout
 
