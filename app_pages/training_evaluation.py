@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 from sklearn.model_selection import train_test_split
 
-from app_pages.common import confusion, dataset, model_selector, results
+from app_pages.common import LABELS, confusion, dataset, model_selector, results
 from sentinel_ml.data import SEED, split
 from sentinel_ml.evaluation import evaluate, select_threshold
 from sentinel_ml.features import PREDICTORS
@@ -75,7 +75,7 @@ def render():
         confusion(saved["metrics"]["confusion_matrix"])
     st.subheader("Saved full-data baseline")
     st.caption(
-        "These are the saved selected classifier's validation results, not results of the interactive session."
+        f"These are the saved validation results for {LABELS[name]}, using its selected configuration and the full training partition. They are not results of the interactive training session."
     )
     baseline = results()["models"][name]["validation"]
     st.dataframe(

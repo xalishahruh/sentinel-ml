@@ -11,8 +11,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Local tests and agent configuration
-tests/
+# Local agent configuration
 AGENTS.md
 CLAUDE.md
 .codex/

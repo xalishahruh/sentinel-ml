@@ -49,14 +49,17 @@ def render():
     )
     metric = st.selectbox("Metric to compare", metric_names[1:], index=4)
     st.plotly_chart(
-        px.bar(
+        px.scatter(
             table,
             x="Classifier",
             y=metric,
             title=f"{part}: {metric.replace('_', ' ')}",
-            range_y=[0, 1],
+            text=metric,
         ),
         width="stretch",
+    )
+    st.caption(
+        "The vertical axis is zoomed to show differences; compare the exact values in the table above."
     )
     st.subheader("Candidate configurations")
     candidates = [

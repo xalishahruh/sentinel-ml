@@ -3,8 +3,9 @@
 SentinelML investigates binary intrusion detection in curated RT-IoT2022 traffic. Retrieve the datasets with Git LFS as described below. With the locked Python environment installed, run:
 
 ```sh
-PYTHONPATH=src python -c 'import json; from sentinel_ml.data import audit_dataset; print(json.dumps(audit_dataset("data/raw/rt-iot2022.zip")[2], indent=2))'
-PYTHONPATH=src pytest -q
+uv sync --locked
+PYTHONPATH=src uv run --locked python -c 'import json; from sentinel_ml.data import audit_dataset; print(json.dumps(audit_dataset("data/raw/rt-iot2022.zip")[2], indent=2))'
+PYTHONPATH=.:src uv run --locked pytest -q
 ```
 
 The loader checks the locally observed SHA-256, exact schema, dimensions, labels and numeric validity. The checksum identifies this copy, not an independently authenticated UCI checksum. The audit is in `reports/data_audit.json`.
@@ -30,7 +31,7 @@ The original archive is at `data/raw/rt-iot2022.zip`. Its required SHA-256 is `b
 
 ```sh
 PYTHONPATH=src uv run python data/transformation_script.py
-PYTHONPATH=src uv run pytest -q
+PYTHONPATH=.:src uv run --locked pytest -q
 ```
 
 The script validates the archive, schema, traffic labels and values, removes the exported index, and maps benign traffic to 0 and malicious traffic to 1. It removes all observations of predictor vectors with conflicting binary labels, then retains the first observation of each remaining predictor vector. It validates the result and verifies the Parquet readback. The expected `data/processed/cleaned_dataset.parquet` has 117,911 rows and 85 columns: 83 predictors, `Attack_type` and `binary_target`. Both dataset files are stored through Git LFS.
@@ -74,7 +75,7 @@ After review and pushing the intended commit, create an app in Streamlit Communi
 
 - `data/`: local original archive, transformation script, processed Parquet and provenance log.
 - `src/sentinel_ml/`: data validation, preprocessing, model training, evaluation and sensitivity analysis.
-- `tests/`: dataset validation and transformation integrity tests.
+- `tests/`: data, inference, preprocessing and training/evaluation regression tests.
 - `reports/data_audit.json`: curation and partition counts.
 - `notebooks/` and `artifacts/`: executable coursework notebook and saved model and experiment artifacts, respectively.
 - `streamlit_app.py` and `app_pages/`: interactive application entry point and pages.
@@ -82,3 +83,7 @@ After review and pushing the intended commit, create an app in Streamlit Communi
 - `.gitignore`: excludes other generated artifacts, temporary files and environment files.
 
 Keep module and important function docstrings concise, explain non-obvious operations with short comments, document directory purposes here, and update documentation alongside implementation.
+
+## Licence
+
+Original project code is licensed under the [MIT licence](LICENSE). The RT-IoT2022 dataset is separately licensed under CC BY 4.0 as attributed above.
