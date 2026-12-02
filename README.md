@@ -57,6 +57,10 @@ uv run --locked jupyter nbconvert --to notebook --execute --inplace --ExecutePre
 
 The notebook locates the repository from the working directory or its ancestors. It fits models in memory and displays figures inline; it does not overwrite the saved model artifacts, experiment results, datasets or provenance log. The saved results provide a reproducibility check, while the displayed metrics come from the fresh fits.
 
+## Imbalance and category diagnostics
+
+Run `PYTHONPATH=src uv run --locked python experiments/run_diagnostics.py` from the repository root. The command verifies the data and frozen selected model, reproduces the saved test confusion matrix, and writes `artifacts/results/imbalance_diagnostics.json`. It does not train models or change the existing experiment results. The category breakdown describes binary errors by original traffic label; prevalence scenarios assume unchanged recall and false-positive rate.
+
 ## Interactive application
 
 The Streamlit application provides data exploration, preprocessing demonstrations, saved model comparisons, single-record and CSV prediction, and a bounded training session. From the repository root, after `git lfs pull` and `uv sync --locked`, run:

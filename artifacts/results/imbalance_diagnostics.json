@@ -1,0 +1,190 @@
+{
+  "source_sha256": "bcaa24d62abbb1215be576d5cf9c02dfcb0bb7c4c2f5a00e03055afaa1ed109e",
+  "processed_sha256": "15729a16f8b7d8c8c7b8ed43d55c558f4e7593b9060eb783541ab68f290d25c0",
+  "seed": 42,
+  "selected_model_name": "hist_gradient_boosting",
+  "model_sha256": "9a12d4e89d91500e3e1c568f6f795bfdb7d4342d359a79e0d3af288dcf272cac",
+  "partition": "test",
+  "test_observations": 23583,
+  "always_malicious": {
+    "threshold": 0.5,
+    "accuracy": 0.8981469702751982,
+    "precision": 0.8981469702751982,
+    "recall": 1.0,
+    "f1": 0.946340809579126,
+    "confusion_matrix": [
+      [
+        0,
+        2402
+      ],
+      [
+        0,
+        21181
+      ]
+    ],
+    "false_positive_rate": 1.0,
+    "specificity": 0.0,
+    "roc_auc": 0.5,
+    "average_precision": 0.8981469702751982,
+    "support": {
+      "benign": 2402,
+      "malicious": 21181
+    },
+    "balanced_accuracy": 0.5,
+    "mcc": 0.0
+  },
+  "selected_model": {
+    "threshold": 0.4589528789266087,
+    "accuracy": 0.9987703006402917,
+    "precision": 0.9993389990557129,
+    "recall": 0.9992918181388981,
+    "f1": 0.9993154080404145,
+    "confusion_matrix": [
+      [
+        2388,
+        14
+      ],
+      [
+        15,
+        21166
+      ]
+    ],
+    "false_positive_rate": 0.005828476269775187,
+    "specificity": 0.9941715237302248,
+    "roc_auc": 0.9999710476857784,
+    "average_precision": 0.9999966826915057,
+    "support": {
+      "benign": 2402,
+      "malicious": 21181
+    },
+    "balanced_accuracy": 0.9967316709345615,
+    "mcc": 0.9932800549281309
+  },
+  "attack_categories": [
+    {
+      "category": "ARP_poisioning",
+      "support": 1567,
+      "small_support": false,
+      "detected": 1553,
+      "false_negatives": 14,
+      "recall": 0.9910657306955967
+    },
+    {
+      "category": "DDOS_Slowloris",
+      "support": 113,
+      "small_support": false,
+      "detected": 113,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "DOS_SYN_Hping",
+      "support": 17918,
+      "small_support": false,
+      "detected": 17918,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "Metasploit_Brute_Force_SSH",
+      "support": 9,
+      "small_support": true,
+      "detected": 8,
+      "false_negatives": 1,
+      "recall": 0.8888888888888888
+    },
+    {
+      "category": "NMAP_FIN_SCAN",
+      "support": 7,
+      "small_support": true,
+      "detected": 7,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "NMAP_OS_DETECTION",
+      "support": 395,
+      "small_support": false,
+      "detected": 395,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "NMAP_TCP_scan",
+      "support": 207,
+      "small_support": false,
+      "detected": 207,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "NMAP_UDP_SCAN",
+      "support": 540,
+      "small_support": false,
+      "detected": 540,
+      "false_negatives": 0,
+      "recall": 1.0
+    },
+    {
+      "category": "NMAP_XMAS_TREE_SCAN",
+      "support": 425,
+      "small_support": false,
+      "detected": 425,
+      "false_negatives": 0,
+      "recall": 1.0
+    }
+  ],
+  "benign_categories": [
+    {
+      "category": "MQTT_Publish",
+      "support": 839,
+      "small_support": false,
+      "correct_benign": 839,
+      "false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "category": "Thing_Speak",
+      "support": 1521,
+      "small_support": false,
+      "correct_benign": 1508,
+      "false_positives": 13,
+      "false_positive_rate": 0.008547008547008548
+    },
+    {
+      "category": "Wipro_bulb",
+      "support": 42,
+      "small_support": false,
+      "correct_benign": 41,
+      "false_positives": 1,
+      "false_positive_rate": 0.023809523809523808
+    }
+  ],
+  "small_support_cutoff": 20,
+  "interval_assumptions": "Binomial sampling; excludes session correlation, dataset shift and imperfect independence.",
+  "scenario_assumptions": "Hypothetical precision assumes unchanged recall and false-positive rate; it is not measured performance on new traffic.",
+  "wilson_95": {
+    "recall": [
+      0.998831793821874,
+      0.9995707687421898
+    ],
+    "false_positive_rate": [
+      0.003475108305298704,
+      0.009759952843037442
+    ]
+  },
+  "prevalence_scenarios": [
+    {
+      "prevalence": 0.1,
+      "hypothetical_precision": 0.9501246674938588
+    },
+    {
+      "prevalence": 0.01,
+      "hypothetical_precision": 0.6339433258337738
+    },
+    {
+      "prevalence": 0.001,
+      "hypothetical_precision": 0.14648206742159015
+    }
+  ]
+}
