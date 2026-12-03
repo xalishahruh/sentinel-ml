@@ -4,11 +4,15 @@ import hashlib
 import json
 import os
 import platform
-import resource
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 import joblib
 import numpy as np
@@ -57,7 +61,7 @@ def main():
         raise ValueError("Dataset partitions do not match the saved baseline.")
     output = compare_sensitivities(frame, partitions["train"], partitions["validation"], model,
                                    baseline["models"][selection["selected_model"]])
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None
     results = {
         "source_sha256": source_hash,
         "processed_sha256": processed_hash,
@@ -73,7 +77,7 @@ def main():
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "pandas": pd.__version__, "scikit_learn": sklearn.__version__,
                         "joblib": joblib.__version__, "platform": platform.platform(),
-                        "max_rss_raw": rss, "max_rss_unit": "bytes" if sys.platform == "darwin" else "KiB"},
+                        "max_rss_raw": rss, "max_rss_unit": ("bytes" if sys.platform == "darwin" else "KiB") if resource else None},
         "elapsed_seconds": time.perf_counter() - start,
     }
     target = Path("artifacts/results/sensitivity.json")

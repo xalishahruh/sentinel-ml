@@ -4,10 +4,14 @@ import argparse
 import hashlib
 import json
 import platform
-import resource
 import sys
 import time
 from pathlib import Path
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 import joblib
 import numpy as np
@@ -118,7 +122,7 @@ def main():
             "reload_probabilities_identical": True,
             "reload_predictions_identical": True,
         }
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None
     results = {
         "source_sha256": source_hash,
         "processed_sha256": processed_hash,
@@ -144,7 +148,7 @@ def main():
             "joblib": joblib.__version__,
             "platform": platform.platform(),
             "max_rss_raw": rss,
-            "max_rss_unit": "bytes" if sys.platform == "darwin" else "KiB",
+            "max_rss_unit": ("bytes" if sys.platform == "darwin" else "KiB") if resource else None,
         },
         "elapsed_seconds": time.perf_counter() - start,
     }
